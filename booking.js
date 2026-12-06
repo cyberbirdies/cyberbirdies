@@ -75,21 +75,27 @@ function recalc() {
      cross-check so the page and Square can't disagree silently. */
   const total = pkg ? pkg.total : rental + tax;
   const deposit = billable ? cfg.pricing.depositAmount : 0;
+  const wantsGenerator = el("generator") && el("generator").checked;
 
   state.hours = billable;
   state.total = total;
   state.deposit = deposit;
 
   el("sum-hours").innerHTML = billable ? "<strong>" + billable + " hours</strong>" : "<strong>—</strong>";
-  el("sum-rental").textContent = money2(rental);
-  el("sum-tax").textContent = money2(tax);
+  const rentalEl = el("sum-rental");
+  if (rentalEl) rentalEl.textContent = money2(rental);
+  const taxEl = el("sum-tax");
+  if (taxEl) taxEl.textContent = money2(tax);
   el("sum-total").textContent = money2(total);
-  el("sum-deposit").textContent = money(deposit);
+  const depositEl = el("sum-deposit");
+  if (depositEl) depositEl.textContent = money(deposit);
+  const genEl = el("sum-generator");
+  if (genEl) genEl.textContent = wantsGenerator ? money(cfg.addons.generator.price) : "—";
 
   renderPaymentChoice();
 
   const driveHours = parseFloat(el("drive-hours").value) || 0;
-  if (driveHours >= cfg.serviceArea.maxDriveHours) {
+  if (driveHours > cfg.serviceArea.maxDriveHours) {
     el("drive-warn").classList.remove("hidden");
   } else {
     el("drive-warn").classList.add("hidden");
@@ -117,11 +123,10 @@ function renderPaymentChoice() {
     return;
   }
 
-  const dep = cfg.payment.deposit;
   const gen = cfg.payment.generator;
   const wantsGenerator = el("generator") && el("generator").checked;
 
-  /* The deposit unlocks once a date is picked and the setup questions
+  /* Payment details unlock once a date is picked and the setup questions
      are answered — nothing is charged before the customer has told us
      where the booth is going. */
   const ready = depositReady();
@@ -138,10 +143,10 @@ function renderPaymentChoice() {
         <span>Square charges</span><strong>${money2(pkg.total)}</strong>
       </div>
       <p class="pkg-pay-note">
-        Tax is added by Square at checkout. This is the exact amount you'll be charged.
+        Tax is added by Square. This is the full rental. It is due 48 hours before your event. There is no deposit.
       </p>
       <div class="alert alert-warn noreserve">
-        <strong>Paying does not reserve your event date.</strong>
+        <strong>Paid by Square invoice.</strong>
         ${cfg.payment.noReserveWarning}
       </div>
       <a class="btn btn-primary btn-lg ${ready ? "" : "btn-disabled"}" 
@@ -153,44 +158,10 @@ function renderPaymentChoice() {
       ${ready ? "" : `<p class="pkg-pay-note" style="margin-top:12px">
         Payment unlocks only after you confirm the site meets the space, power, and setup requirements above.
       </p>`}
-    </div>
-
-    <div class="pkg-pay pkg-pay-deposit">
-      <h4 class="step-head">Step 2 · Hold your date</h4>
-
-      <div class="pkg-pay-row">
-        <span>${dep.label}</span><strong>${money2(dep.amount)}</strong>
-      </div>
-      <div class="pkg-pay-row">
-        <span>Sales tax</span><strong>$0.00</strong>
-      </div>
-      <div class="pkg-pay-total">
-        <span>Square charges</span><strong>${money2(dep.amount)}</strong>
-      </div>
-
-      <p class="pkg-pay-note">
-        ${ready ? dep.readyNote : dep.notReadyNote}
-        ${dep.nonRefundable ? " The deposit is non-refundable." : ""}
-      </p>
-
-      <a class="btn btn-primary btn-lg ${ready ? "" : "btn-disabled"}"
-         href="${ready ? dep.url : "#"}"
-         ${ready ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}
-         style="width:100%;text-align:center">
-        ${dep.label} with Square
-      </a>
-
-      ${ready ? "" : `<p class="pkg-pay-note" style="margin-top:12px">
-        The button unlocks once your date and the setup questions above are done.
-      </p>`}
-
-      <div class="balance-note">
-        <strong>How the balance works.</strong>
-        ${dep.balanceNote}
-      </div>
     </div>`;
 
   /* Second, separate checkout for the generator add-on. */
+  const grand = pkg.total + (wantsGenerator ? gen.total : 0);
   if (wantsGenerator) {
     html += `
     <div class="pkg-pay pkg-pay-second">
@@ -199,7 +170,7 @@ function renderPaymentChoice() {
         ${gen.twoPaymentNote}
       </div>
 
-      <h4 class="step-head">Step 2 · ${gen.label}</h4>
+      <h4 class="step-head">${gen.label}</h4>
 
       <div class="pkg-pay-row">
         <span>${gen.label}</span><strong>${money2(gen.price)}</strong>
@@ -243,8 +214,8 @@ function updatePayButton() {
   const m = selectedMethod();
   btn.textContent =
     m === "square"
-      ? `Reserve & pay ${money(state.total)} by card`
-      : `Reserve & pay ${money(state.deposit)} deposit in crypto`;
+      ? `Reserve & pay ${money2(state.total)} with Square`
+      : `Request this date`;
 }
 
 /* ---------- Date + slot loading ---------- */
@@ -304,13 +275,12 @@ function validate() {
   if (el("event-date").value && !el("start-time").value) {
     problems.push("Choose a start time.");
   }
-  if (parseFloat(el("drive-hours").value) >= cfg.serviceArea.maxDriveHours) {
-    problems.push(`We book events closer than a ${cfg.serviceArea.maxDriveHours} hour drive from Welcome, NC.`);
+  if (parseFloat(el("drive-hours").value) > cfg.serviceArea.maxDriveHours) {
+    problems.push(`We travel up to a ${cfg.serviceArea.maxDriveHours} hour drive from Welcome, NC.`);
   }
   ["name", "email", "venue-city"].forEach((f) => {
     if (!el(f).value.trim()) problems.push("Fill in " + f.replace("-", " ") + ".");
   });
-  if (!selectedMethod()) problems.push("Choose how you'd like to pay.");
 
   /* Terms must be agreed before any payment can be made. */
   const agreed = el("agree-terms") && el("agree-terms").checked;
@@ -355,7 +325,7 @@ async function startCheckout() {
   const method = selectedMethod();
 
   btn.disabled = true;
-  btn.textContent = method === "square" ? "Reserving your date…" : "Creating your invoice…";
+  btn.textContent = !method || method === "square" ? "Reserving your date…" : "Creating your invoice…";
 
   const payload = {
     paymentMethod: method,
@@ -397,9 +367,9 @@ async function startCheckout() {
     el("square-box").classList.add("hidden");
     el("crypto-box").classList.add("hidden");
 
-    if (method === "square") {
+    if (!method || method === "square") {
       el("square-link").href = data.checkoutUrl;
-      el("square-amount").textContent = money(state.total);
+      el("square-amount").textContent = money2(state.total);
       el("square-box").classList.remove("hidden");
       btn.textContent = "Date reserved — finish payment";
     } else {
@@ -426,8 +396,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const cfg = window.CONFIG;
 
   el("rate-line").textContent = `${money(cfg.pricing.hourlyRate)} / hour · ${cfg.pricing.minimumHours} hour minimum`;
-  el("deposit-note").textContent =
-    `${cfg.pricing.depositAmount} deposit due to confirm. Balance due on the event day. Non-refundable.`;
+  const note = el("deposit-note");
+  if (note) {
+    note.textContent =
+      "No deposit. After we confirm your date, we email a Square invoice for the full amount, due 48 hours before the event.";
+  }
   el("drive-max").textContent = cfg.serviceArea.maxDriveHours;
   el("area-label").textContent = cfg.serviceArea.centerLabel;
 
@@ -449,6 +422,10 @@ document.addEventListener("DOMContentLoaded", () => {
   el("hours").addEventListener("change", () => { recalc(); loadSlots(); });
   el("event-date").addEventListener("change", () => { recalc(); loadSlots(); });
   el("drive-hours").addEventListener("change", recalc);
+  if (el("generator")) el("generator").addEventListener("change", recalc);
+  ["agree-terms", "chk-space", "chk-level", "chk-power", "chk-wifi", "ceiling"].forEach((id) => {
+    if (el(id)) el(id).addEventListener("change", recalc);
+  });
 
   el("pay-btn").addEventListener("click", startCheckout);
 

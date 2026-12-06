@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book Your Event — CyberBirdies</title>
-<meta name="description" content="Check availability and reserve your CyberBirdies mobile golf simulator. $250/hour, 2 hour minimum, deposit held in crypto.">
-<link rel="icon" href="assets/logo.jpeg">
-<link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/pay.css">
+<meta name="description" content="Check availability and reserve your CyberBirdies mobile golf simulator. $250/hour, 2 hour minimum. Paid in full by Square invoice, due 48 hours before the event.">
+<link rel="icon" href="logo.jpeg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pay.css">
 </head>
 <body>
 
 <header class="site-header">
-  <a class="brand" href="index.html"><img src="assets/logo.jpeg" alt="CyberBirdies logo"></a>
+  <a class="brand" href="index.html"><img src="logo.jpeg" alt="CyberBirdies logo"></a>
   <nav class="site-nav">
     <a href="index.html#how">How It Works</a>
     <a href="index.html#pricing">Pricing</a>
@@ -25,8 +25,9 @@
     <p class="eyebrow">Booking</p>
     <h1>Let's put a date on it.</h1>
     <p>We run a single booth, so only one event can be on the calendar at a
-       time. Pick your date and length, tell us about the space, and the deposit
-       locks it in. <span id="rate-line"></span></p>
+       time. Pick your date and length, and tell us about the space. There is
+       no deposit. After we confirm the date, we send a Square invoice for the
+       full amount, due 48 hours before your event. <span id="rate-line"></span></p>
   </div>
 </section>
 
@@ -98,8 +99,8 @@
       </div>
 
       <div id="drive-warn" class="alert alert-err hidden">
-        We book events closer than a <span id="drive-max">2</span> hour drive from
-        Welcome, NC. A 2 hour drive or more is outside our range. If you're right
+        We travel up to a <span id="drive-max">2</span> hour drive from
+        Welcome, NC. More than a 2 hour drive is outside our range. If you're right
         at the edge, email us — we'll tell you honestly whether we can make it work.
       </div>
 
@@ -212,7 +213,12 @@
     </fieldset>
 
     <fieldset>
-      <legend>6 · How you'd like to pay</legend>
+      <legend>6 · Payment</legend>
+      <p class="field-intro">
+        There is no deposit. After we confirm your date and the setup, we send a
+        Square invoice for the full amount. It is due 48 hours before the event.
+        Once your details are in, you can also pay the matching Square checkout below.
+      </p>
       <div id="pay-methods" class="pay-methods"></div>
     </fieldset>
 
@@ -293,18 +299,19 @@
 
       <div id="crypto-box" class="hidden">
         <p class="pay-lead">
-          Finish your deposit in cryptocurrency. The invoice is open and your
-          slot is held while you pay.
+          Finish payment with the link for this booking. Your date is held
+          while payment is open.
         </p>
         <a id="checkout-link" class="btn btn-primary btn-lg" href="#" target="_blank" rel="noopener" style="width:100%;text-align:center">
-          Go to crypto checkout
+          Continue to payment
         </a>
       </div>
 
       <p class="fineprint">
-        If payment doesn't complete, the date returns to the calendar
-        automatically. Cancellations with at least 7 days' notice can be
-        transferred to another available date within 6 months.
+        If payment doesn't complete, the date returns to the calendar.
+        There is no deposit. The Square invoice is due 48 hours before the
+        event. If you have already paid and you cancel with at least 7 days'
+        notice, the amount paid can move to another available date within 6 months.
       </p>
     </div>
   </form>
@@ -317,7 +324,6 @@
       <div class="sum-line"><span>Length</span><span id="sum-hours"><strong>—</strong></span></div>
       <div class="sum-line"><span>Start</span><span id="sum-start">—</span></div>
       <div class="sum-line"><span>Generator</span><span id="sum-generator">—</span></div>
-      <div class="sum-line"><span>Deposit to confirm</span><strong id="sum-deposit">$0</strong></div>
 
       <div class="sum-total">
         <span>Total</span>
@@ -325,9 +331,7 @@
       </div>
 
       <p class="sum-note">
-        <span id="deposit-note"></span><br><br>
-        Payments are accepted in cryptocurrency. The booking creates an invoice
-        and you pay from any wallet — no account needed on your end.
+        <span id="deposit-note">No deposit. After we confirm your date, we email a Square invoice for the full amount, due 48 hours before the event.</span>
       </p>
     </div>
   </aside>
@@ -342,6 +346,7 @@
 </footer>
 
 <script src="config.js"></script>
-<script src="assets/booking.js"></script>
+<script src="setup-check.js"></script>
+<script src="booking.js"></script>
 </body>
 </html>
