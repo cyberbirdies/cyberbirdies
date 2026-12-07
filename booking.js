@@ -395,7 +395,8 @@ async function startCheckout() {
 document.addEventListener("DOMContentLoaded", () => {
   const cfg = window.CONFIG;
 
-  el("rate-line").textContent = `${money(cfg.pricing.hourlyRate)} / hour · ${cfg.pricing.minimumHours} hour minimum`;
+  el("rate-line").textContent =
+    `Corporate events ${money(cfg.pricing.hourlyRate)}/hour. Private events and instructor setups $150/hour. ${cfg.pricing.minimumHours} hour minimum on every rental except youth lessons.`;
   const note = el("deposit-note");
   if (note) {
     note.textContent =

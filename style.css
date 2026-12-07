@@ -1172,6 +1172,54 @@ legend {
 .finale p { max-width: 520px; margin: 0 auto 26px; }
 .finale .btn { display: inline-block; }
 
+.package-grid { display: grid; gap: 16px; }
+.package-card, .lesson-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px 22px 22px;
+}
+.package-card { display: flex; flex-direction: column; }
+.package-card h3, .lesson-card h3 {
+  font-size: 24px;
+  letter-spacing: -.02em;
+  margin: 6px 0 0;
+}
+.package-price {
+  margin: 14px 0 12px;
+  color: var(--grey);
+  font-size: 16px;
+}
+.package-price span {
+  display: block;
+  font-size: clamp(42px, 6vw, 56px);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: .95;
+  color: var(--white);
+}
+.package-card p, .lesson-card p { margin: 0 0 12px; }
+.package-note {
+  color: var(--gold);
+  font-size: 14.5px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.lesson-card {
+  margin-top: 16px;
+  max-width: 760px;
+  background:
+    linear-gradient(160deg, rgba(245,197,24,.08), transparent 42%),
+    var(--panel);
+}
+.lesson-card .package-note { margin-top: 0; }
+.lesson-contact { margin-bottom: 0; }
+.lesson-contact a { color: var(--white); font-weight: 700; }
+.lesson-contact a:hover { color: var(--magenta); }
+@media (min-width: 900px) {
+  .package-grid { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+}
+
 @media (max-width: 640px) {
   .home .cta-row .btn { flex: 1 1 100%; }
   .home .section { padding: 58px 0; }
