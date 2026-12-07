@@ -1063,6 +1063,11 @@ legend {
   background: #000;
 }
 .bay img { width: 100%; height: auto; display: block; }
+.bay-portrait {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
 .bay figcaption {
   padding: 16px 18px 18px;
   color: var(--grey);
