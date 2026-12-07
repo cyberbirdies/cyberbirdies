@@ -250,9 +250,9 @@ const server = http.createServer(async (req, res) => {
     if (!customer || !customer.name || !customer.email) {
       return sendJson(res, 400, { error: "Name and email are required." });
     }
-    if (venue && venue.driveTimeHours >= CONFIG.serviceArea.maxDriveHours) {
+    if (venue && venue.driveTimeHours > CONFIG.serviceArea.maxDriveHours) {
       return sendJson(res, 400, {
-        error: `We book events closer than a ${CONFIG.serviceArea.maxDriveHours} hour drive from ${CONFIG.serviceArea.centerLabel}.`,
+        error: `We travel up to a ${CONFIG.serviceArea.maxDriveHours} hour drive from ${CONFIG.serviceArea.centerLabel}. Farther than that is outside our range.`,
       });
     }
 

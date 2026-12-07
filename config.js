@@ -1,8 +1,6 @@
 /* ============================================================
    CyberBirdies — SITE CONFIGURATION
    Edit the values in this file. Nothing else needs to change.
-   Anything still wrapped in [[ ... ]] must be filled in before
-   you take a real booking.
    ============================================================ */
 
 const CONFIG = {
@@ -10,7 +8,7 @@ const CONFIG = {
   /* ---- BUSINESS IDENTITY ---- */
   business: {
     name: "CyberBirdies",
-    legalName: "CyberBirdies LLC",          // [[FILL IN: your exact registered entity name]]
+    legalName: "CyberBirdies",
     tagline: "golf simulators",
     domain: "cyberbirdies.com",
     email: "cyberbirdiesgolf@gmail.com",     // primary contact inbox
@@ -22,7 +20,7 @@ const CONFIG = {
   pricing: {
     hourlyRate: 250,          // USD per hour
     minimumHours: 2,          // minimum rental length
-    depositAmount: 250,       // flat, non-refundable deposit to hold a date
+    depositAmount: 250,       // still stored on each server booking; public terms collect no deposit
     travelFeePerMile: 0,      // set a number if you charge beyond a radius
     freeRadiusMiles: 0,       // miles included before travel fee applies
   },
@@ -43,9 +41,8 @@ const CONFIG = {
     maxRadiusMiles: 80,
     driveTimeDisclaimer:
       "Drive time is measured from Welcome, NC by the fastest road route. " +
-      "Anything closer than a 2 hour drive can be booked. Bookings beyond " +
-      "a 2 hour drive cannot be accepted, even if the address falls inside " +
-      "the radius shown.",
+      "We travel up to a 2 hour drive. A venue more than 2 hours away " +
+      "cannot be accepted, even if the address falls inside the radius shown.",
   },
 
   /* ---- SITE REQUIREMENTS ----
@@ -61,8 +58,8 @@ const CONFIG = {
     powerRequirement: 'One standard 120V 15A outlet within 50 ft',
     surfaceRequirement: 'Reasonably level ground — no steep slope',
     wifiRequirement: 'Venue WiFi in range of the hitting bay',
-    setupTime: '[[FILL IN: your real setup time, e.g. 45-60 minutes]]',
-    teardownTime: '[[FILL IN: your real teardown time]]',
+    setupTime: 'We arrive ahead of the start time to build the bay',
+    teardownTime: 'We pack up after the booked end time',
     arrivalBufferMinutes: 60,   // you arrive this early to build the bay
   },
 
@@ -100,14 +97,14 @@ const CONFIG = {
   payment: {
     squareLabel: "Pay by card via Square",
     squareNote:
-      "Card, Cash App Pay, and Afterpay accepted. Square adds 7% tax at " +
-      "checkout. Payment does not reserve your date — confirm availability " +
-      "with us first.",
+      "Card, Cash App Pay, and Afterpay are accepted on the Square invoice. " +
+      "Square adds 7% tax. The invoice is for the full rental and is due " +
+      "48 hours before the event. There is no deposit.",
 
     /* The warning shown above every payment button. */
     noReserveWarning:
-      "Paying does not reserve your event date. Confirm the date, the drive, " +
-      "and the setup with us before you pay.",
+      "There is no deposit. After we confirm your date and setup, the full " +
+      "amount is paid by Square invoice and is due 48 hours before the event.",
 
     /* Rate and tax, for display only. The real charge is Square's. */
     hourlyRate: 250,
@@ -121,26 +118,23 @@ const CONFIG = {
       amount: 250,
       label: "Pay $250 Deposit",
       note:
-        "Pay $250 now to hold your date. No tax and no tip are added — " +
-        "Square collects exactly $250.",
+        "There is no deposit. The full rental is paid by Square invoice and " +
+        "is due 48 hours before the event.",
 
-      /* Shown once the customer has a date and has answered the
-         setup questions. */
+      /* Kept with the unused $250 Square link. The booking page does not
+         show this checkout. Public terms collect no deposit. */
       readyNote:
-        "You've picked your date and answered the setup questions. Paying the " +
-        "$250 deposit now holds it. No tax and no tip — Square collects " +
-        "exactly $250.",
+        "There is no deposit. After the date and setup are confirmed, the " +
+        "full amount is due by Square invoice 48 hours before the event.",
       notReadyNote:
-        "Pick your date and answer the setup questions above, then you can pay " +
-        "the $250 deposit here.",
+        "Pick your date and answer the setup questions above before payment.",
       balanceNote:
-        "The remaining balance is NOT paid through the rental links on this " +
-        "page — those charge the full rental again. We'll send you a separate " +
-        "balance invoice before your event.",
-      nonRefundable: true,
+        "The Square invoice is for the full rental and is due 48 hours " +
+        "before the event. There is no separate deposit.",
+      nonRefundable: false,
       noConfirmWarning:
-        "Paying the deposit does not by itself confirm your event. We confirm " +
-        "the date, the drive, and the setup with you first.",
+        "We confirm the date, the drive, and the setup with you before the " +
+        "Square invoice is due.",
     },
 
     /* Optional generator add-on — a SEPARATE Square checkout, paid
@@ -187,8 +181,8 @@ const CONFIG = {
     // Public receive/merchant identifiers only. NEVER put a seed
     // phrase or private key in this file — it is visible to anyone
     // who opens the website source.
-    merchantWalletLabel: "[[FILL IN: label only, e.g. 'CyberBirdies Business Wallet']]",
-    payoutAddress: "[[FILL IN: your public receive address]]",
+    merchantWalletLabel: "",
+    payoutAddress: "",
   },
 
   /* ---- TERMS AGREEMENT ----
@@ -197,7 +191,7 @@ const CONFIG = {
      the terms text changes. */
 
   terms: {
-    version: "1.0",
+    version: "1.1",
     requireAgreementBeforePayment: true,
     agreementLabel:
       "I have read and agree to the Terms & Conditions, Rental Agreement, " +
@@ -239,20 +233,19 @@ const CONFIG = {
     cancellationNoticeDays: 7,
     transferWindowMonths: 6,
     confirmBeforePay: true,
-    depositNonRefundable: true,
+    depositNonRefundable: false,
     cancellationPolicy:
-      "The $250 deposit is non-refundable if you cancel. Cancellations with at least 7 days' " +
-      "notice qualify for a transfer of any additional payments to an available date " +
-      "within 6 months of cancellation. Cancellations inside 7 days do not " +
-      "qualify for a transfer.",
+      "There is no deposit. If you cancel before the Square invoice is paid, you owe nothing. " +
+      "If you have already paid and you cancel with at least 7 days' notice, the amount paid " +
+      "transfers to an available date within 6 months of cancellation. Cancellations inside " +
+      "7 days, after you have paid, are not refunded and do not transfer.",
     depositClause:
-      "The $250 deposit is non-refundable if you cancel, in all circumstances, including " +
-      "cancellation, rescheduling outside the 7-day notice window, or failure " +
-      "to pay the balance by the due date.",
+      "CyberBirdies does not collect a booking deposit. The full amount is paid by Square " +
+      "invoice and is due 48 hours before the event.",
     balancePolicy:
-      "The full balance is due at least 14 days before your event. Your date " +
-      "is held until then. If the balance is unpaid 14 days out, the date may " +
-      "be released and the deposit is not refunded.",
+      "The Square invoice for the full rental is due 48 hours before your event. " +
+      "If it is unpaid at that point, the date may be released. No deposit is kept, " +
+      "because none is collected.",
     weatherPolicy:
       "Outdoor bookings are rescheduled at no charge if severe weather makes the event unsafe or unusable.",
     agePolicy: "Guests under 18 must have a parent or guardian present who accepts these terms on their behalf. Continuous adult supervision is required for anyone under 12.",
@@ -271,6 +264,7 @@ const CONFIG = {
 };
 
 // Make available to both the browser and Node (for the server).
+if (typeof window !== "undefined") window.CONFIG = CONFIG;
 if (typeof module !== "undefined" && module.exports) {
   module.exports = CONFIG;
 }
