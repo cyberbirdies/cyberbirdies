@@ -18,11 +18,74 @@ const CONFIG = {
 
   /* ---- PRICING ---- */
   pricing: {
-    hourlyRate: 250,          // USD per hour
-    minimumHours: 2,          // minimum rental length
-    depositAmount: 250,       // still stored on each server booking; public terms collect no deposit
-    travelFeePerMile: 0,      // set a number if you charge beyond a radius
-    freeRadiusMiles: 0,       // miles included before travel fee applies
+    hourlyRate: 250,          // corporate rate; package rates live in bookingPackages
+    minimumHours: 2,          // default rental minimum; youth lessons are the exception
+    travelFeePerMile: 0,
+    freeRadiusMiles: 0,
+    generatorFee: 50,
+    invoiceDueHoursBefore: 48,
+  },
+
+  /* Rates live here. squareByHours urls are optional; an empty url means
+     we invoice instead of linking out. Paste a Square link later like:
+       2: { url: "https://square.link/u/...", price: 300, tax: 21, total: 321 }
+     Only corporate 2–8 hour links are filled in today. */
+  bookingPackages: {
+    corporate: {
+      id: "corporate",
+      label: "Corporate event",
+      blurb: "Company parties, team outings, and corporate events. $250 an hour.",
+      rate: 250,
+      minimumHours: 2,
+      maxHours: 8,
+      allowGenerator: true,
+      allowTravel: true,
+      squareByHours: {
+        2: { url: "https://square.link/u/VFGkEzgN", price: 500,  tax: 35,    total: 535    },
+        3: { url: "https://square.link/u/MVIMOCb5", price: 750,  tax: 52.50, total: 802.50 },
+        4: { url: "https://square.link/u/l5J5kMnF", price: 1000, tax: 70,    total: 1070   },
+        5: { url: "https://square.link/u/LJ4Bm7u3", price: 1250, tax: 87.50, total: 1337.50 },
+        6: { url: "https://square.link/u/5RtWRCCj", price: 1500, tax: 105,   total: 1605   },
+        7: { url: "https://square.link/u/Vwclowhw", price: 1750, tax: 122.50, total: 1872.50 },
+        8: { url: "https://square.link/u/amxHcpwM", price: 2000, tax: 140,   total: 2140   },
+      },
+    },
+    private: {
+      id: "private",
+      label: "Private event or golf instructor",
+      blurb: "A private event at home, or a simulator set up at a home course for a pro, instructor, or coach. $150 an hour.",
+      rate: 150,
+      minimumHours: 2,
+      maxHours: 8,
+      allowGenerator: true,
+      allowTravel: true,
+      squareByHours: {},
+    },
+    outing: {
+      id: "outing",
+      label: "Group golf outing",
+      blurb: "Eight players. 30 minutes on the range, then two 18-hole courses. $400.",
+      flat: 400,
+      perPerson: 50,
+      fixedPlayers: 8,
+      fixedHours: 3.5,
+      allowGenerator: true,
+      allowTravel: true,
+      squareByHours: {},
+    },
+    lessons: {
+      id: "lessons",
+      label: "Youth golf lessons",
+      blurb: "At our home in the Welcome, NC area. $50 per player, per hour. Minimum 4 players.",
+      rate: 50,
+      perPlayer: true,
+      minimumPlayers: 4,
+      minimumHours: 0,
+      maxHours: 8,
+      allowGenerator: false,
+      allowTravel: false,
+      squareByHours: {},
+    },
   },
 
   /* ---- SERVICE AREA
@@ -110,35 +173,8 @@ const CONFIG = {
     hourlyRate: 250,
     taxRate: 0.07,
 
-    /* $250 deposit — its own Square checkout. Collects exactly $250:
-       no tax, no tip. Balance is NOT collected through the package
-       links, because those charge the full rental again. */
-    deposit: {
-      url: "https://square.link/u/HVHdg8vY",
-      amount: 250,
-      label: "Pay $250 Deposit",
-      note:
-        "There is no deposit. The full rental is paid by Square invoice and " +
-        "is due 48 hours before the event.",
-
-      /* Kept with the unused $250 Square link. The booking page does not
-         show this checkout. Public terms collect no deposit. */
-      readyNote:
-        "There is no deposit. After the date and setup are confirmed, the " +
-        "full amount is due by Square invoice 48 hours before the event.",
-      notReadyNote:
-        "Pick your date and answer the setup questions above before payment.",
-      balanceNote:
-        "The Square invoice is for the full rental and is due 48 hours " +
-        "before the event. There is no separate deposit.",
-      nonRefundable: false,
-      noConfirmWarning:
-        "We confirm the date, the drive, and the setup with you before the " +
-        "Square invoice is due.",
-    },
-
-    /* Optional generator add-on — a SEPARATE Square checkout, paid
-       after the rental. Square adds the 7% tax; do not add it again. */
+    /* Optional generator add-on. Shown as its own Square checkout only
+       on a corporate booking. Other packages fold the $50 into the invoice. */
     generator: {
       url: "https://square.link/u/siQmMPqs",
       price: 50,
@@ -151,17 +187,6 @@ const CONFIG = {
         "receive two separate receipts from Square.",
     },
 
-    /* Package buttons. Price is the pre-tax rental; total is what
-       Square charges. Both are shown to the customer. */
-    packages: [
-      { hours: 2, url: "https://square.link/u/VFGkEzgN", price: 500,  tax: 35,    total: 535    },
-      { hours: 3, url: "https://square.link/u/MVIMOCb5", price: 750,  tax: 52.50, total: 802.50 },
-      { hours: 4, url: "https://square.link/u/l5J5kMnF", price: 1000, tax: 70,    total: 1070   },
-      { hours: 5, url: "https://square.link/u/LJ4Bm7u3", price: 1250, tax: 87.50, total: 1337.50},
-      { hours: 6, url: "https://square.link/u/5RtWRCCj", price: 1500, tax: 105,   total: 1605   },
-      { hours: 7, url: "https://square.link/u/Vwclowhw", price: 1750, tax: 122.50,total: 1872.50},
-      { hours: 8, url: "https://square.link/u/amxHcpwM", price: 2000, tax: 140,   total: 2140   }
-    ],
   },
 
   /* ---- OPTIONAL ADD-ONS ---- */
@@ -213,7 +238,7 @@ const CONFIG = {
     autoReleaseIfUnpaidDaysBefore: 14,
     reminderSubject: "Your CyberBirdies balance is due {date}",
     reminderIntro:
-      "Your event is coming up. The remaining balance is due by {dueDate} " +
+      "Your {package} on {date} is coming up. The remaining balance is due by {dueDate} " +
       "({days} days before your event).",
     reminderBody:
       "You can settle it now whenever suits you — paying early is fine and " +
@@ -261,6 +286,84 @@ const CONFIG = {
     leadTimeHours: 24,  // how soon before an event you'll still take a booking
     defaultMaxHours: 8,
   }
+};
+
+function roundMoney(n) {
+  return Math.round(Number(n) * 100) / 100;
+}
+
+/* Hours blocked on the calendar. Fixed packages use their own length,
+   rounded up to the booking slot so a 3.5 hour outing fits the grid. */
+function blockHoursFor(pkg, hours) {
+  const raw = pkg.fixedHours != null ? Number(pkg.fixedHours) : Number(hours);
+  const slot = (CONFIG.booking.slotMinutes || 30) / 60;
+  if (!(raw > 0) || !(slot > 0)) return 0;
+  const blocks = Math.ceil((raw - 1e-9) / slot);
+  return roundMoney(blocks * slot);
+}
+
+function squareLinkFor(pkg, hours) {
+  const table = pkg.squareByHours || {};
+  const link = table[hours] || table[String(hours)] || null;
+  if (!link || !link.url) return null;
+  return link;
+}
+
+/* One quote used by the booking page and the server. */
+CONFIG.quoteBooking = function quoteBooking(input) {
+  const src = input || {};
+  const pkg = CONFIG.bookingPackages[src.packageId];
+  if (!pkg) return { ok: false, error: "Choose a package." };
+
+  const hours = blockHoursFor(pkg, src.hours);
+  const minHours = pkg.minimumHours || 0;
+  if (!(hours > 0)) return { ok: false, error: "Choose how long." };
+  if (hours + 1e-9 < minHours) {
+    return { ok: false, error: `The minimum for this package is ${minHours} hours.` };
+  }
+  if (pkg.maxHours && hours > pkg.maxHours + 1e-9) {
+    return { ok: false, error: `The longest booking is ${pkg.maxHours} hours.` };
+  }
+
+  let players = pkg.fixedPlayers || null;
+  if (pkg.perPlayer) {
+    players = parseInt(src.players, 10);
+    if (!(players >= pkg.minimumPlayers)) {
+      return { ok: false, error: `Youth lessons need at least ${pkg.minimumPlayers} players.` };
+    }
+  }
+
+  if (src.generator && !pkg.allowGenerator) {
+    return { ok: false, error: "Generator power is not part of youth lessons." };
+  }
+  const generator = !!(src.generator && pkg.allowGenerator);
+  const generatorFee = generator ? CONFIG.pricing.generatorFee : 0;
+
+  let subtotal;
+  if (pkg.flat != null) subtotal = pkg.flat;
+  else if (pkg.perPlayer) subtotal = pkg.rate * players * hours;
+  else subtotal = pkg.rate * hours;
+
+  const total = roundMoney(subtotal + generatorFee);
+  const square = squareLinkFor(pkg, hours);
+  const due = CONFIG.pricing.invoiceDueHoursBefore;
+  const invoiceNote = square
+    ? ""
+    : `We'll send you a Square invoice for $${total.toLocaleString("en-US")}, due ${due} hours before your event.`;
+
+  return {
+    ok: true,
+    packageId: pkg.id,
+    label: pkg.label,
+    hours,
+    players,
+    generator,
+    subtotal: roundMoney(subtotal),
+    generatorFee,
+    total,
+    square,
+    invoiceNote,
+  };
 };
 
 // Make available to both the browser and Node (for the server).
