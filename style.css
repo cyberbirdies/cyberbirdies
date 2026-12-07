@@ -987,6 +987,19 @@ legend {
 .home .section p { color: var(--grey); }
 .home .section strong { color: var(--white); }
 .home .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.call-line { margin: 14px 0 0; color: var(--grey); font-size: 16px; }
+.call-line a { color: var(--white); font-weight: 700; }
+.call-line a:hover { color: var(--magenta); }
+.book-contact { max-width: 680px; padding: 28px 0 96px; }
+.book-contact .btn { display: block; width: 100%; text-align: center; margin-top: 14px; }
+.book-contact .terms-reminder {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--grey);
+}
 .home .cta-row .btn { text-align: center; }
 
 .intro { padding: 64px 0 28px; }
