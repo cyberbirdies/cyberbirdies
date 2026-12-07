@@ -1,5 +1,10 @@
 # Image sources
 
+## images/cyberbirdies-booth.webp
+
+- What it is: the owner's own photograph of the CyberBirdies booth, retouched. Not a stock or manufacturer photo, so the page does not credit a supplier.
+- Supplied with the site. Original file was a JPEG, saved here as WebP at the original 1152 × 864 pixels.
+
 These files live in `images/` and are used on the homepage. They are manufacturer or retailer product photos. None of them is a CyberBirdies event.
 
 ## images/uneekor-eye-xo.webp

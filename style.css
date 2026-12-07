@@ -883,6 +883,58 @@ legend {
 .legal h2 { font-size: 26px; margin-top: 44px; }
 .legal h3 { margin-top: 28px; }
 .legal p, .legal li { color: var(--grey); font-size: 15.5px; }
+.booth-feature { background: #000; }
+.booth-feature-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.booth-feature-copy { padding: 28px 0 40px; }
+.booth-feature h2 {
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.02;
+  letter-spacing: -.03em;
+  margin: 0 0 12px;
+  max-width: 16ch;
+}
+.booth-feature p {
+  color: var(--grey);
+  font-size: 18px;
+  max-width: 68ch;
+  margin: 0;
+}
+.rig-specs {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rig-specs li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 14px 16px;
+}
+.rig-specs strong {
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.rig-specs span {
+  display: block;
+  color: var(--grey);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+@media (min-width: 900px) {
+  .rig-specs { grid-template-columns: repeat(5, 1fr); }
+  .booth-feature-copy { padding: 36px 0 48px; }
+}
+
 .legal .draft-banner {
   background: rgba(245,197,24,.08);
   border: 1px solid rgba(245,197,24,.3);
