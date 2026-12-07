@@ -6,14 +6,21 @@
 const el = (id) => document.getElementById(id);
 
 const state = {
+  packageId: "corporate",
   hours: 0,
+  players: 4,
   total: 0,
-  deposit: 0,
   generator: false,
   slots: [],
   checkoutUrl: null,
   invoiceId: null,
+  quote: null,
 };
+
+function currentPackage() {
+  const id = state.packageId;
+  return (window.CONFIG.bookingPackages || {})[id] || null;
+}
 
 /* The deposit only unlocks once the customer has chosen a date and a
    length, answered the setup questions, and given us a venue. */
@@ -36,8 +43,8 @@ function depositReady() {
 
 /* The Square package for a given length, or null if there isn't one. */
 function packageFor(hours) {
-  const list = (window.CONFIG.payment && window.CONFIG.payment.packages) || [];
-  return list.find((p) => p.hours === Number(hours)) || null;
+  const table = (((window.CONFIG.bookingPackages || {}).corporate || {}).squareByHours) || {};
+  return table[hours] || table[String(hours)] || null;
 }
 
 /* Square charges the total (rental + 7% tax). Shown, never recalculated. */
@@ -57,41 +64,85 @@ function money2(n) {
   return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function fillHours() {
+  const cfg = window.CONFIG;
+  const pkg = (cfg.bookingPackages || {})[selectedPackageId()] || cfg.bookingPackages.corporate;
+  const sel = el("hours");
+  sel.innerHTML = "";
+  if (pkg.fixedHours) {
+    const o = document.createElement("option");
+    o.value = String(pkg.fixedHours);
+    o.textContent = pkg.fixedHours + " hours";
+    sel.appendChild(o);
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  const min = pkg.minimumHours > 0 ? pkg.minimumHours : 1;
+  const max = pkg.maxHours || cfg.booking.defaultMaxHours;
+  for (let h = min; h <= max; h++) {
+    const o = document.createElement("option");
+    o.value = String(h);
+    o.textContent = h + (h === 1 ? " hour" : " hours");
+    sel.appendChild(o);
+  }
+}
+
+function selectedPackageId() {
+  const r = document.querySelector('input[name="package"]:checked');
+  return r ? r.value : state.packageId;
+}
+
 function recalc() {
   const cfg = window.CONFIG;
-  const hours = parseFloat(el("hours").value) || 0;
+  const pkg = (cfg.bookingPackages || {})[selectedPackageId()];
+  state.packageId = pkg ? pkg.id : "";
+  if (pkg && !pkg.allowGenerator && el("generator") && el("generator").checked) {
+    el("generator").checked = false;
+  }
+  const wantsGenerator = !!(el("generator") && el("generator").checked && pkg && pkg.allowGenerator);
+  state.generator = wantsGenerator;
+  state.players = el("players") ? parseInt(el("players").value, 10) || 0 : 0;
 
-  if (hours > 0 && hours < cfg.pricing.minimumHours) {
-    el("min-warn").classList.remove("hidden");
-  } else {
-    el("min-warn").classList.add("hidden");
+  const hoursInput = parseFloat(el("hours").value) || 0;
+  const minHours = pkg && pkg.minimumHours ? pkg.minimumHours : 0;
+  const belowMin = pkg && !pkg.fixedHours && hoursInput > 0 && hoursInput < minHours;
+  el("min-warn").classList.toggle("hidden", !belowMin);
+  if (belowMin) {
+    el("min-warn").textContent = `The minimum for this package is ${minHours} hours.`;
   }
 
-  const billable = hours >= cfg.pricing.minimumHours ? hours : 0;
-  const pkg = packageFor(billable);
-  const rental = billable * cfg.pricing.hourlyRate;
-  const tax = Math.round(rental * cfg.payment.taxRate * 100) / 100;
-  /* Square's own total is authoritative. The arithmetic above is only a
-     cross-check so the page and Square can't disagree silently. */
-  const total = pkg ? pkg.total : rental + tax;
-  const deposit = billable ? cfg.pricing.depositAmount : 0;
-  const wantsGenerator = el("generator") && el("generator").checked;
+  const quote = cfg.quoteBooking({
+    packageId: state.packageId,
+    hours: hoursInput,
+    players: state.players,
+    generator: wantsGenerator,
+  });
+  state.quote = quote.ok ? quote : null;
+  state.hours = quote.ok ? quote.hours : 0;
+  state.total = quote.ok ? quote.total : 0;
 
-  state.hours = billable;
-  state.total = total;
-  state.deposit = deposit;
-
-  el("sum-hours").innerHTML = billable ? "<strong>" + billable + " hours</strong>" : "<strong>—</strong>";
+  const pkgEl = el("sum-package");
+  if (pkgEl) pkgEl.textContent = pkg ? pkg.label : "—";
+  const rateEl = el("sum-rate");
+  if (rateEl) {
+    if (!pkg) rateEl.textContent = "—";
+    else if (pkg.flat != null) rateEl.textContent = money(pkg.flat) + " flat";
+    else if (pkg.perPlayer) rateEl.textContent = money(pkg.rate) + " / player / hour";
+    else rateEl.textContent = money(pkg.rate) + " / hour";
+  }
+  el("sum-hours").innerHTML = state.hours
+    ? "<strong>" + state.hours + (Number(state.hours) === 1 ? " hour" : " hours") + "</strong>"
+    : "<strong>—</strong>";
   const rentalEl = el("sum-rental");
-  if (rentalEl) rentalEl.textContent = money2(rental);
+  if (rentalEl) rentalEl.textContent = quote.ok ? money2(quote.subtotal) : "—";
   const taxEl = el("sum-tax");
-  if (taxEl) taxEl.textContent = money2(tax);
-  el("sum-total").textContent = money2(total);
-  const depositEl = el("sum-deposit");
-  if (depositEl) depositEl.textContent = money(deposit);
+  if (taxEl) taxEl.textContent = "—";
+  el("sum-total").textContent = quote.ok ? money(quote.total) : "$0";
   const genEl = el("sum-generator");
-  if (genEl) genEl.textContent = wantsGenerator ? money(cfg.addons.generator.price) : "—";
+  if (genEl) genEl.textContent = wantsGenerator ? money(cfg.pricing.generatorFee) : "—";
 
+  applyPackageChrome(pkg);
   renderPaymentChoice();
 
   const driveHours = parseFloat(el("drive-hours").value) || 0;
@@ -106,63 +157,78 @@ function recalc() {
 
 /* ---------- Payment method choice ---------- */
 
+function applyPackageChrome(pkg) {
+  const lessons = pkg && pkg.id === "lessons";
+  const addon = el("addon-fieldset");
+  if (addon) addon.classList.toggle("hidden", !pkg || !pkg.allowGenerator);
+  const drive = el("drive-field");
+  if (drive) drive.classList.toggle("hidden", lessons);
+  const homeNote = el("lesson-home-note");
+  if (homeNote) homeNote.classList.toggle("hidden", !lessons);
+  const players = el("players-wrap");
+  if (players) players.classList.toggle("hidden", !lessons);
+}
+
 function renderPaymentChoice() {
   const cfg = window.CONFIG;
   const box = el("pay-methods");
   if (!box) return;
 
-  const pkg = packageFor(state.hours);
-  if (!state.hours) {
-    box.innerHTML = '<p class="slot-empty">Choose your date and length to see payment options.</p>';
-    updatePayButton();
-    return;
-  }
-  if (!pkg) {
-    box.innerHTML = '<p class="slot-empty">We don\'t have a card option for that length. Email us and we\'ll sort it out.</p>';
+  const quote = state.quote;
+  const pkgDef = currentPackage();
+  if (!quote) {
+    box.innerHTML = '<p class="slot-empty">Choose a package and a length to see the total.</p>';
     updatePayButton();
     return;
   }
 
+  const square = quote.square;
   const gen = cfg.payment.generator;
-  const wantsGenerator = el("generator") && el("generator").checked;
-
-  /* Payment details unlock once a date is picked and the setup questions
-     are answered — nothing is charged before the customer has told us
-     where the booth is going. */
+  const wantsGenerator = state.generator;
   const ready = depositReady();
+
+  if (!square) {
+    box.innerHTML = `
+      <div class="alert alert-ok">
+        <strong>${quote.invoiceNote}</strong>
+      </div>
+      <p class="pkg-pay-note">There is no deposit. Tax, if any, is added on the Square invoice.</p>`;
+    updatePayButton();
+    return;
+  }
 
   let html = `
     <div class="pkg-pay">
       <div class="pkg-pay-row">
-        <span>${state.hours} hour rental</span><strong>${money2(pkg.price)}</strong>
+        <span>${quote.hours} hour ${pkgDef.label}</span><strong>${money2(square.price)}</strong>
       </div>
       <div class="pkg-pay-row">
-        <span>Sales tax (7%)</span><strong>${money2(pkg.tax)}</strong>
+        <span>Sales tax (7%)</span><strong>${money2(square.tax)}</strong>
       </div>
       <div class="pkg-pay-total">
-        <span>Square charges</span><strong>${money2(pkg.total)}</strong>
+        <span>Square charges</span><strong>${money2(square.total)}</strong>
       </div>
       <p class="pkg-pay-note">
-        Tax is added by Square. This is the full rental. It is due 48 hours before your event. There is no deposit.
+        Tax is added by Square. This corporate checkout is due 48 hours before your event. There is no deposit.
       </p>
       <div class="alert alert-warn noreserve">
         <strong>Paid by Square invoice.</strong>
         ${cfg.payment.noReserveWarning}
       </div>
-      <a class="btn btn-primary btn-lg ${ready ? "" : "btn-disabled"}" 
-         href="${ready ? pkg.url : "#"}"
+      <a class="btn btn-primary btn-lg ${ready ? "" : "btn-disabled"}"
+         href="${ready ? square.url : "#"}"
          ${ready ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}
          style="width:100%;text-align:center">
-        Pay ${money2(pkg.total)} with Square
+        Pay ${money2(square.total)} with Square
       </a>
       ${ready ? "" : `<p class="pkg-pay-note" style="margin-top:12px">
         Payment unlocks only after you confirm the site meets the space, power, and setup requirements above.
       </p>`}
     </div>`;
 
-  /* Second, separate checkout for the generator add-on. */
-  const grand = pkg.total + (wantsGenerator ? gen.total : 0);
-  if (wantsGenerator) {
+  /* Generator stays a separate Square checkout only on corporate bookings. */
+  const grand = square.total + (wantsGenerator ? gen.total : 0);
+  if (wantsGenerator && pkgDef.id === "corporate") {
     html += `
     <div class="pkg-pay pkg-pay-second">
       <div class="two-pay-banner">
@@ -269,16 +335,23 @@ function validate() {
   const cfg = window.CONFIG;
   const problems = [];
 
-  if (parseFloat(el("hours").value) < cfg.pricing.minimumHours) {
-    problems.push(`Minimum booking is ${cfg.pricing.minimumHours} hours.`);
+  const pkg = currentPackage();
+  if (!pkg) problems.push("Choose a package.");
+  if (pkg && pkg.perPlayer && state.players < pkg.minimumPlayers) {
+    problems.push(`Youth lessons need at least ${pkg.minimumPlayers} players.`);
   }
+  if (pkg && !pkg.fixedHours && parseFloat(el("hours").value) < (pkg.minimumHours || 0)) {
+    problems.push(`The minimum for this package is ${pkg.minimumHours} hours.`);
+  }
+  if (!state.quote) problems.push("That package and length can't be priced.");
   if (el("event-date").value && !el("start-time").value) {
     problems.push("Choose a start time.");
   }
-  if (parseFloat(el("drive-hours").value) > cfg.serviceArea.maxDriveHours) {
+  if (pkg && pkg.allowTravel && parseFloat(el("drive-hours").value) > cfg.serviceArea.maxDriveHours) {
     problems.push(`We travel up to a ${cfg.serviceArea.maxDriveHours} hour drive from Welcome, NC.`);
   }
-  ["name", "email", "venue-city"].forEach((f) => {
+  const requiredFields = pkg && pkg.allowTravel ? ["name", "email", "venue-city"] : ["name", "email"];
+  requiredFields.forEach((f) => {
     if (!el(f).value.trim()) problems.push("Fill in " + f.replace("-", " ") + ".");
   });
 
@@ -329,7 +402,9 @@ async function startCheckout() {
 
   const payload = {
     paymentMethod: method,
+    packageId: state.packageId,
     hours: state.hours,
+    players: state.players,
     date: el("event-date").value,
     startTime: el("start-time").value,
     customer: {
@@ -367,11 +442,17 @@ async function startCheckout() {
     el("square-box").classList.add("hidden");
     el("crypto-box").classList.add("hidden");
 
-    if (!method || method === "square") {
+    if (data.checkoutUrl) {
+      el("square-link").classList.remove("hidden");
       el("square-link").href = data.checkoutUrl;
-      el("square-amount").textContent = money2(state.total);
+      el("square-amount").textContent = money(data.total);
       el("square-box").classList.remove("hidden");
       btn.textContent = "Date reserved — finish payment";
+    } else if (!method || method === "square") {
+      el("square-box").classList.remove("hidden");
+      el("square-link").classList.add("hidden");
+      el("square-box").querySelector(".pay-lead").textContent = data.invoiceNote || data.message;
+      btn.textContent = "Date reserved";
     } else {
       el("checkout-link").href = data.checkoutUrl;
       el("crypto-box").classList.remove("hidden");
@@ -396,7 +477,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const cfg = window.CONFIG;
 
   el("rate-line").textContent =
-    `Corporate events ${money(cfg.pricing.hourlyRate)}/hour. Private events and instructor setups $150/hour. ${cfg.pricing.minimumHours} hour minimum on every rental except youth lessons.`;
+    "Corporate $250/hour. Private events and instructor setups $150/hour. Group outing $400. Youth lessons $50 per player per hour.";
   const note = el("deposit-note");
   if (note) {
     note.textContent =
@@ -405,13 +486,29 @@ document.addEventListener("DOMContentLoaded", () => {
   el("drive-max").textContent = cfg.serviceArea.maxDriveHours;
   el("area-label").textContent = cfg.serviceArea.centerLabel;
 
-  const hoursSel = el("hours");
-  for (let h = cfg.pricing.minimumHours; h <= cfg.booking.defaultMaxHours; h++) {
-    const o = document.createElement("option");
-    o.value = h;
-    o.textContent = h + " hours";
-    hoursSel.appendChild(o);
+  const picker = el("package-picker");
+  const packages = cfg.bookingPackages || {};
+  Object.keys(packages).forEach((id, i) => {
+    const pkg = packages[id];
+    const label = document.createElement("label");
+    label.className = "package-option";
+    label.innerHTML =
+      `<input type="radio" name="package" value="${pkg.id}" ${i === 0 ? "checked" : ""}>` +
+      `<span><strong>${pkg.label}</strong><span>${pkg.blurb}</span></span>`;
+    picker.appendChild(label);
+  });
+  picker.addEventListener("change", () => {
+    fillHours();
+    el("start-time").value = "";
+    el("sum-start").textContent = "—";
+    recalc();
+    loadSlots();
+  });
+  if (el("players")) {
+    el("players").addEventListener("input", () => { recalc(); });
   }
+
+  fillHours();
 
   const today = new Date();
   const min = new Date(today.getTime() + cfg.booking.leadTimeHours * 3600 * 1000);

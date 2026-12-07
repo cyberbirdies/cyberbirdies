@@ -101,6 +101,7 @@ function dueReminders(booking, now = new Date()) {
       days: Math.max(0, left),
       name: booking.customer.name || "there",
       balance: balanceOwed(booking),
+      package: booking.packageLabel || "CyberBirdies rental",
     };
 
     out.push({

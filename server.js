@@ -66,7 +66,7 @@ function overlaps(aStart, aEnd, bStart, bEnd) {
 
 function computeSlots(date, hours) {
   const store = readStore();
-  if (!hours || hours < CONFIG.pricing.minimumHours) return [];
+  if (!hours || hours <= 0) return [];
 
   const dayStart = CONFIG.booking.openHour * 60;
   const dayEnd = CONFIG.booking.closeHour * 60;
@@ -113,11 +113,11 @@ async function createCryptoInvoice(booking) {
   }
 
   const body = {
-    price_amount: booking.deposit,
+    price_amount: booking.total,
     price_currency: "usd",
     pay_currency: null,       // let the customer choose at the hosted checkout
     order_id: booking.reference,
-    order_description: `CyberBirdies deposit — ${booking.hours}h on ${booking.date} at ${booking.startTime}`,
+    order_description: `CyberBirdies ${booking.packageLabel || "booking"} — ${booking.hours}h on ${booking.date} at ${booking.startTime}`,
     ipn_callback_url: `${SITE_URL}/api/payment-webhook`,
     success_url: `${SITE_URL}/payment-confirmed.html?ref=${booking.reference}`,
     cancel_url: `${SITE_URL}/book.html?cancelled=1`,
@@ -240,17 +240,24 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 400, { error: "Invalid request body." });
     }
 
-    const { hours, date, startTime, customer, venue, notes, subtotal, deposit } = payload;
+    const { date, startTime, customer, venue, notes } = payload;
+    const quote = CONFIG.quoteBooking({
+      packageId: payload.packageId,
+      hours: payload.hours,
+      players: payload.players,
+      generator: payload.generator,
+    });
+    if (!quote.ok) return sendJson(res, 400, { error: quote.error });
+
+    const pkg = CONFIG.bookingPackages[quote.packageId];
+    const hours = quote.hours;
 
     /* Server-side re-validation — never trust the browser. */
-    if (!(hours >= CONFIG.pricing.minimumHours)) {
-      return sendJson(res, 400, { error: `Minimum booking is ${CONFIG.pricing.minimumHours} hours.` });
-    }
     if (!date || !startTime) return sendJson(res, 400, { error: "Date and start time are required." });
     if (!customer || !customer.name || !customer.email) {
       return sendJson(res, 400, { error: "Name and email are required." });
     }
-    if (venue && venue.driveTimeHours > CONFIG.serviceArea.maxDriveHours) {
+    if (pkg.allowTravel && venue && venue.driveTimeHours > CONFIG.serviceArea.maxDriveHours) {
       return sendJson(res, 400, {
         error: `We travel up to a ${CONFIG.serviceArea.maxDriveHours} hour drive from ${CONFIG.serviceArea.centerLabel}. Farther than that is outside our range.`,
       });
@@ -262,39 +269,39 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 409, { error: "That time was just taken. Pick another start time." });
     }
 
-    /* Recompute money server-side. */
-    const trueTotal = hours * CONFIG.pricing.hourlyRate
-      + (payload.generator ? CONFIG.addons.generator.price : 0);
-    const trueDeposit = CONFIG.pricing.depositAmount;
-
     const reference = "CB-" + Date.now().toString(36).toUpperCase() +
       "-" + crypto.randomBytes(2).toString("hex").toUpperCase();
 
     const booking = {
       reference,
+      packageId: quote.packageId,
+      packageLabel: quote.label,
       date,
       startTime,
       hours,
-      subtotal: trueTotal,
-      deposit: trueDeposit,
+      players: quote.players,
+      generator: quote.generator,
+      subtotal: quote.subtotal,
+      generatorFee: quote.generatorFee,
+      total: quote.total,
+      deposit: 0,
       customer,
-      venue: venue || {},
+      venue: pkg.allowTravel ? (venue || {}) : { city: CONFIG.business.homeBase, driveTimeHours: 0, homeLesson: true },
       notes: notes || "",
       status: "pending_payment",
       createdAt: new Date().toISOString(),
       invoiceId: null,
-      checkoutUrl: null,
+      checkoutUrl: quote.square ? quote.square.url : null,
+      invoiceNote: quote.invoiceNote,
       paidAt: null,
       txHash: null,
       paymentMethod: payload.paymentMethod || "square",
     };
 
-    // Square is the primary method. Record the booking and hand back the correct Square link.
-    if (booking.paymentMethod === "square" || !NOWPAYMENTS_API_KEY) {
-      const pkg = (CONFIG.payment.packages || []).find(p => p.hours === hours);
-      booking.checkoutUrl = pkg ? pkg.url : CONFIG.payment.deposit.url;
+    // A real Square link exists only for corporate 2–8 hour bookings.
+    if (booking.checkoutUrl) {
       booking.invoiceId = "SQUARE-" + reference;
-    } else {
+    } else if (booking.paymentMethod !== "square" && NOWPAYMENTS_API_KEY) {
       try {
         const invoice = await createCryptoInvoice(booking);
         booking.invoiceId = invoice.invoiceId;
@@ -309,16 +316,20 @@ const server = http.createServer(async (req, res) => {
     store.bookings.push(booking);
     writeStore(store);
 
-    console.log(`[booking] ${reference} ${date} ${startTime} ${hours}h deposit $${trueDeposit} via ${booking.paymentMethod}`);
+    console.log(`[booking] ${reference} ${quote.packageId} ${date} ${startTime} ${hours}h $${quote.total}`);
 
     return sendJson(res, 200, {
       reference,
+      packageId: quote.packageId,
+      packageLabel: quote.label,
+      hours,
+      players: quote.players,
       invoiceId: booking.invoiceId,
       checkoutUrl: booking.checkoutUrl,
-      total: trueTotal,
-      deposit: trueDeposit,
+      total: quote.total,
+      invoiceNote: quote.invoiceNote,
       demo: !!booking.demo,
-      message: "Booking recorded. Complete payment at the link to hold your date.",
+      message: quote.invoiceNote || "Booking recorded. Finish payment with the Square link to hold your date.",
     });
   }
 

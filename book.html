@@ -38,7 +38,17 @@
     <div id="form-alert" class="hidden"></div>
 
     <fieldset>
-      <legend>1 · Your event</legend>
+      <legend>1 · Package</legend>
+      <div id="package-picker" class="package-picker" role="radiogroup" aria-label="Choose a package"></div>
+      <div class="field hidden" id="players-wrap">
+        <label for="players">Youth players <span class="hint">(minimum 4)</span></label>
+        <input type="number" id="players" min="4" step="1" value="4">
+      </div>
+      <p class="field-intro" id="package-blurb"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · Your event</legend>
 
       <div class="field-row">
         <div class="field">
@@ -64,8 +74,8 @@
       </div>
     </fieldset>
 
-    <fieldset>
-      <legend>2 · Add-ons</legend>
+    <fieldset id="addon-fieldset">
+      <legend>3 · Add-ons</legend>
 
       <label class="check-row" for="generator">
         <input type="checkbox" id="generator">
@@ -78,14 +88,14 @@
     </fieldset>
 
     <fieldset>
-      <legend>3 · Where it's going</legend>
+      <legend>4 · Where it's going</legend>
 
       <div class="field-row">
         <div class="field">
           <label for="venue-city">Venue city or ZIP</label>
           <input type="text" id="venue-city" placeholder="Greensboro, NC or 27401" required>
         </div>
-        <div class="field">
+        <div class="field" id="drive-field">
           <label for="drive-hours">Driving time from <span id="area-label">Welcome, NC</span></label>
           <select id="drive-hours" required>
             <option value="">Select…</option>
@@ -97,6 +107,8 @@
           </select>
         </div>
       </div>
+
+      <p id="lesson-home-note" class="field-intro hidden">Youth lessons are at our home in the Welcome, NC area. There is no travel and no generator. Call or email and we'll confirm the time. We don't publish a street address.</p>
 
       <div id="drive-warn" class="alert alert-err hidden">
         We travel up to a <span id="drive-max">2</span> hour drive from
@@ -133,7 +145,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>4 · Setup checklist</legend>
+      <legend>5 · Setup checklist</legend>
       <p class="field-intro">
         These four things decide whether the booth can be set up at your venue.
         They are the reason a setup ever fails, so please check them now rather
@@ -188,7 +200,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>5 · Who we're booking for</legend>
+      <legend>6 · Who we're booking for</legend>
 
       <div class="field">
         <label for="name">Your name</label>
@@ -213,7 +225,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>6 · Payment</legend>
+      <legend>7 · Payment</legend>
       <p class="field-intro">
         There is no deposit. After we confirm your date and the setup, we send a
         Square invoice for the full amount. It is due 48 hours before the event.
@@ -223,7 +235,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>7 · Terms &amp; conditions</legend>
+      <legend>8 · Terms &amp; conditions</legend>
 
       <div class="terms-box">
         <h4>Rental Agreement &amp; Damage Liability — Summary</h4>
@@ -320,7 +332,8 @@
     <div class="summary-card">
       <h3>Your booking</h3>
 
-      <div class="sum-line"><span>Corporate rate</span><strong>$250 / hour</strong></div>
+      <div class="sum-line"><span>Package</span><strong id="sum-package">—</strong></div>
+      <div class="sum-line"><span>Rate</span><span id="sum-rate">—</span></div>
       <div class="sum-line"><span>Length</span><span id="sum-hours"><strong>—</strong></span></div>
       <div class="sum-line"><span>Start</span><span id="sum-start">—</span></div>
       <div class="sum-line"><span>Generator</span><span id="sum-generator">—</span></div>

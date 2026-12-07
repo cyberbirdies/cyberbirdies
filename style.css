@@ -792,6 +792,25 @@ h3 { font-size: 19px; margin: 0 0 10px; font-weight: 700; }
   padding: 32px;
 }
 
+.package-picker { display: grid; gap: 10px; margin-bottom: 8px; }
+.package-option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--black);
+  cursor: pointer;
+}
+.package-option:has(input:checked) {
+  border-color: var(--magenta);
+  background: rgba(255,31,143,.08);
+}
+.package-option input { margin-top: 4px; }
+.package-option strong { display: block; color: var(--white); }
+.package-option span { color: var(--grey); font-size: 14px; }
+
 fieldset { border: 0; padding: 0; margin: 0 0 34px; }
 fieldset:last-of-type { margin-bottom: 22px; }
 
