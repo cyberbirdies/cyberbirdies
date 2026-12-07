@@ -11,7 +11,7 @@
 <link rel="icon" href="logo.jpeg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home">
 
 <section class="logo-band" aria-label="CyberBirdies">
   <img class="logo-band-mark" src="logo.jpeg" alt="CyberBirdies golf simulators" width="1248" height="832">
@@ -46,9 +46,10 @@
   </nav>
 </header>
 
-<section class="hero">
-  <div class="hero-inner">
-    <p class="eyebrow">Premium mobile golf simulator · Welcome, NC</p>
+<main>
+<section class="intro">
+  <div class="wrap">
+    <p class="kicker">Premium mobile golf simulator · Welcome, NC</p>
     <h1>The simulator your<br>company party actually<br>talks about.</h1>
     <p class="hero-sub">
       This is not a net in a garage. It is a <strong>massive 16 × 20 ft booth,
@@ -56,11 +57,11 @@
       tracking system and a <strong>6,000-lumen laser projector</strong>.
       Your guests walk into a real indoor golf bay — and nobody wants to leave it.
     </p>
-    <div class="hero-actions">
+    <div class="cta-row">
       <a href="book.html" class="btn btn-primary">Check Your Date</a>
       <a href="#tech" class="btn btn-ghost">See the equipment</a>
     </div>
-    <ul class="hero-stats">
+    <ul class="stat-row">
       <li><strong>11 ft</strong><span>tall booth</span></li>
       <li><strong>16×20</strong><span>foot footprint</span></li>
       <li><strong>24</strong><span>data points per shot</span></li>
@@ -69,90 +70,126 @@
   </div>
 </section>
 
-<section id="how" class="band">
+<section id="how" class="section">
   <div class="wrap">
+    <p class="kicker">How it works</p>
     <h2>How it works</h2>
     <p class="lede">
       You pick the date and the place. We bring the whole simulator, set it up,
       run it, and take it away. There is nothing for you to build, wire, or
       configure.
     </p>
-    <ol class="steps">
-      <li>
+    <div class="step-grid">
+      <article class="step-card">
+        <span class="step-num">01</span>
         <h3>Check your date</h3>
         <p>Pick your date and start time on the booking page. We run one booth,
            so only one event can be on the calendar at a time.</p>
-      </li>
-      <li>
+      </article>
+      <article class="step-card">
+        <span class="step-num">02</span>
         <h3>Tell us about the space</h3>
         <p>We need a <strong>16 × 20 ft</strong> footprint, about
            <strong>11 ft 6 in</strong> of ceiling clearance, one standard outlet,
            and a level surface. The booking form walks through it.</p>
-      </li>
-      <li>
+      </article>
+      <article class="step-card">
+        <span class="step-num">03</span>
         <h3>Pay your Square invoice</h3>
         <p>There is no deposit. After we confirm the date and the space, we email
            a Square invoice for the full amount. It is due 48 hours before your
            event.</p>
-      </li>
-      <li>
+      </article>
+      <article class="step-card">
+        <span class="step-num">04</span>
         <h3>We show up and run it</h3>
         <p>We arrive ahead of your start time, build the bay, calibrate the
            launch monitor, and stay hands-on so your guests just play.</p>
-      </li>
-    </ol>
+      </article>
+    </div>
     <div class="notice">
       <strong>Ceiling height matters.</strong> The booth is 11 ft tall. Most
       residential ceilings and several event-hall door frames are lower than
       that. Measure before you book — it is the one thing that stops a setup
       on the day.
     </div>
+    <div class="cta-row">
+      <a href="book.html" class="btn btn-primary">Book Now</a>
+    </div>
   </div>
 </section>
 
-<section id="tech" class="band band-alt">
+<section id="tech" class="section section-alt">
   <div class="wrap">
-    <h3 class="subhead">This is a premium rig, not a party rental</h3>
+    <p class="kicker">The setup</p>
+    <h2>This is a premium rig, not a party rental</h2>
     <p class="lede">
       Every piece of this setup was bought at the top of its category. The
       tracker is a commercial teaching system. The projector was the best one
       available. The booth is genuinely massive. That is the difference your
       guests notice in the first ten seconds.
     </p>
-    <div class="tech-grid">
-      <article class="tech-card">
-        <h3>Uneekor EYE XO launch monitor</h3>
-        <p class="tech-tag">Commercial-grade tracking</p>
-        <p>An <strong>overhead dual high-speed camera system</strong> — the same
-        class of equipment used in professional teaching studios and fitting
-        bays, not a $200 sensor on a tripod. It captures
-        <strong>24 data points</strong> of ball and club data: ball speed,
-        launch angle, backspin, sidespin, club path, face angle, and more.
-        Every shot is measured, not guessed.</p>
+
+    <div class="gear-pair" id="gear">
+      <article class="gear-card">
+        <div class="plate">
+          <img src="images/uneekor-eye-xo.webp" width="1329" height="793" alt="Uneekor EYE XO overhead launch monitor, a long black bar with red camera arrays">
+        </div>
+        <div class="gear-copy">
+          <p class="tag">Commercial-grade tracking</p>
+          <h3>Uneekor EYE XO launch monitor</h3>
+          <p>An <strong>overhead dual high-speed camera system</strong> — the same
+          class of equipment used in professional teaching studios and fitting
+          bays, not a $200 sensor on a tripod. It captures
+          <strong>24 data points</strong> of ball and club data: ball speed,
+          launch angle, backspin, sidespin, club path, face angle, and more.
+          Every shot is measured, not guessed.</p>
+          <p class="photo-note">Product photo from Uneekor.</p>
+        </div>
       </article>
-      <article class="tech-card">
-        <h3>Eiki C602S laser projector</h3>
-        <p class="tech-tag">6,000 lumens · laser</p>
-        <p>A commercial short-throw laser projector, not a home-theatre toy.
-        <strong>6,000 lumens</strong> of brightness and a
-        <strong>5,000,000:1 contrast ratio</strong> mean the course image fills
-        the entire screen at full size and stays bright and readable from the
-        back of the bay — even with the room lights on. Native
-        <strong>WUXGA 1920 × 1200</strong> resolution, and a solid-state laser
-        light source rated for 20,000 hours, so it never dims on you mid-event
-        the way a bulb projector does.</p>
+      <article class="gear-card">
+        <div class="plate">
+          <img src="images/eiki-c602s.webp" width="751" height="422" alt="Eiki C602S short-throw laser projector, white body with a large lens">
+        </div>
+        <div class="gear-copy">
+          <p class="tag">6,000 lumens · laser</p>
+          <h3>Eiki C602S laser projector</h3>
+          <p>A commercial short-throw laser projector, not a home-theatre toy.
+          <strong>6,000 lumens</strong> of brightness and a
+          <strong>5,000,000:1 contrast ratio</strong> mean the course image fills
+          the entire screen at full size and stays bright and readable from the
+          back of the bay — even with the room lights on. Native
+          <strong>WUXGA 1920 × 1200</strong> resolution, and a solid-state laser
+          light source rated for 20,000 hours, so it never dims on you mid-event
+          the way a bulb projector does.</p>
+          <p class="photo-note">Product photo from All Sports Inflatables, where this projector was purchased.</p>
+        </div>
       </article>
-      <article class="tech-card">
-        <h3>A massive 16 × 20 ft booth, 11 ft tall</h3>
-        <p class="tech-tag">Genuinely huge</p>
-        <p>Eleven feet of ceiling, twenty feet of depth, your own bay. Because
-        it is oversized, <strong>full driver swings are never cramped</strong> and
-        guests can stand back and watch. This is a room, not a corner — and it
-        is the reason a company party works in it.</p>
+    </div>
+
+    <figure class="bay">
+      <img src="images/asi-enclosure-interior.webp" width="1600" height="1067" alt="Interior of an All Sports Inflatables golf enclosure, with a hitting mat, a club, and the impact screen">
+      <figcaption>Inside an All Sports Inflatables enclosure: impact screen and golf hitting mat. Manufacturer product photo, not a CyberBirdies event. CyberBirdies uses their 16 × 20 enclosure and a 5 × 10 hitting mat.</figcaption>
+    </figure>
+
+    <div class="duo">
+      <article class="gear-card">
+        <div class="plate">
+          <img src="images/asi-16x20-enclosure.webp" width="1400" height="968" alt="All Sports Inflatables 16 by 20 inflatable golf simulator enclosure, black with an arched roof">
+        </div>
+        <div class="gear-copy">
+          <p class="tag">Genuinely huge</p>
+          <h3>A massive 16 × 20 ft booth, 11 ft tall</h3>
+          <p>Eleven feet of ceiling, twenty feet of depth, your own bay. Because
+          it is oversized, <strong>full driver swings are never cramped</strong> and
+          guests can stand back and watch. This is a room, not a corner — and it
+          is the reason a company party works in it.</p>
+          <p class="photo-note">Product rendering of the All Sports Inflatables 16 × 20 enclosure.</p>
+        </div>
       </article>
-      <article class="tech-card">
+      <article class="text-card">
+        <p class="tag">Nothing for you to supply</p>
         <h3>Dedicated MSI gaming laptop</h3>
-        <p class="tech-tag">Nothing for you to supply</p>
         <p>A dedicated gaming machine travels with the booth and drives the
         course software. You do not supply a computer, a console, a screen, or
         anybody who knows how to work one.</p>
@@ -172,6 +209,9 @@
         event instead of the person running the entertainment. We stay hands-on
         with the equipment; you stay with your team.
       </p>
+      <div class="cta-row">
+        <a href="book.html" class="btn btn-primary">Book Now</a>
+      </div>
     </div>
 
     <h3 class="subhead" id="golf-trip">The math against a golf trip</h3>
@@ -199,7 +239,6 @@
           weeks out, and a drive home on Sunday night.
         </p>
       </div>
-
       <div class="compare-col compare-col-us">
         <h4>CyberBirdies</h4>
         <p class="compare-sub">Same group, same day, at your venue</p>
@@ -274,27 +313,25 @@
   </div>
 </section>
 
-<section id="pricing" class="band">
+<section id="pricing" class="section">
   <div class="wrap">
+    <p class="kicker">Pricing</p>
     <h2>Pricing</h2>
     <p class="lede">
       One rate, no packages to decode. The clock starts when you booked it to
       start, not when we arrive.
     </p>
-
-    <div class="price-block">
-      <div class="price-main">
-        <span class="price-num">$250</span>
-        <span class="price-unit">per hour</span>
-      </div>
-      <ul class="price-terms">
-        <li><strong>2 hour minimum.</strong> The shortest booking is 2 hours.</li>
-        <li><strong>No deposit.</strong> You pay the full amount on a Square invoice.</li>
-        <li><strong>Due 48 hours before</strong> the event. We send the invoice after we confirm the date and the setup.</li>
-        <li><strong>Generator power,</strong> if needed, is an additional $50.</li>
-        <li><strong>Travel</strong> is included for events up to a 2-hour drive from Welcome, NC.</li>
-      </ul>
+    <div class="price-hero">
+      <span class="price-num">$250</span>
+      <span class="price-unit">per hour</span>
     </div>
+    <ul class="price-terms">
+      <li><strong>2 hour minimum.</strong> The shortest booking is 2 hours.</li>
+      <li><strong>No deposit.</strong> You pay the full amount on a Square invoice.</li>
+      <li><strong>Due 48 hours before</strong> the event. We send the invoice after we confirm the date and the setup.</li>
+      <li><strong>Generator power,</strong> if needed, is an additional $50.</li>
+      <li><strong>Travel</strong> is included for events up to a 2-hour drive from Welcome, NC.</li>
+    </ul>
 
     <h3 class="subhead">Example totals</h3>
     <table class="price-table">
@@ -309,16 +346,19 @@
         <tr><td>8 hours</td><td>$2,000</td></tr>
       </tbody>
     </table>
-
     <p class="fineprint">
       Totals are the rental at $250 per hour. Generator power, if you need it,
       is an extra $50. There is no deposit. Sales tax is added on the Square invoice.
     </p>
+    <div class="cta-row">
+      <a href="book.html" class="btn btn-primary btn-lg">Book Now</a>
+    </div>
   </div>
 </section>
 
-<section id="area" class="band band-alt">
+<section id="area" class="section section-alt">
   <div class="wrap">
+    <p class="kicker">Service area</p>
     <h2>Where we'll travel</h2>
     <p class="lede">
       CyberBirdies is based in <strong>Welcome, NC</strong>. We travel
@@ -352,8 +392,9 @@
   </div>
 </section>
 
-<section id="faq" class="band">
+<section id="faq" class="section">
   <div class="wrap">
+    <p class="kicker">Questions</p>
     <h2>Questions people actually ask</h2>
     <div class="faq">
       <details>
@@ -412,13 +453,14 @@
   </div>
 </section>
 
-<section class="band band-cta">
-  <div class="wrap cta-wrap">
+<section class="finale">
+  <div class="wrap">
     <h2>Give your team a reason to hang around.</h2>
     <p>Pick a date and tell us about the space. After we confirm it, we send a Square invoice for the full amount.</p>
     <a href="book.html" class="btn btn-primary btn-lg">Book your company party</a>
   </div>
 </section>
+</main>
 
 <footer class="site-footer">
   <div class="wrap footer-grid">
